@@ -1,9 +1,9 @@
 import 'package:dokie/core/widgets/interfaces.dart';
+import 'package:dokie/core/widgets/task_group_card.dart'; // Import the new widget
 import 'package:dokie/features/2_group/data/models/task_group.dart';
 import 'package:dokie/features/2_group/presentation/detail_group_page.dart';
-import 'package:dokie/features/2_group/presentation/add_group_page.dart';
+import 'package:dokie/features/2_group/presentation/group_form_page.dart';
 import 'package:flutter/material.dart';
-import 'package:percent_indicator/percent_indicator.dart';
 
 class GroupPage extends StatefulWidget {
   const GroupPage({super.key});
@@ -28,58 +28,70 @@ class _GroupPageState extends State<GroupPage> {
   List<TaskGroup> getStaticTaskGroups() {
     return [
       TaskGroup(
-        id: 1,
+        localId: 1,
         name: 'Mobile App Development',
         description: 'Complete mobile application development project',
         createdAt: '2024-01-15T10:30:00Z',
         notStartedCount: 3,
         ongoingCount: 5,
         completedCount: 12,
+        ownerLocalId: 1,
+        updatedAt: '',
       ),
       TaskGroup(
-        id: 2,
+        localId: 2,
         name: 'Website Redesign',
         description: 'Redesign company website with modern UI/UX',
         createdAt: '2024-01-10T14:20:00Z',
         notStartedCount: 7,
         ongoingCount: 2,
         completedCount: 8,
+        ownerLocalId: 1,
+        updatedAt: '',
       ),
       TaskGroup(
-        id: 3,
+        localId: 3,
         name: 'Marketing Campaign',
         description: 'Q1 2024 marketing campaign planning and execution',
         createdAt: '2024-01-08T09:15:00Z',
         notStartedCount: 1,
         ongoingCount: 3,
         completedCount: 15,
+        ownerLocalId: 1,
+        updatedAt: '',
       ),
       TaskGroup(
-        id: 4,
+        localId: 4,
         name: 'Database Migration',
         description: 'Migrate legacy database to new infrastructure',
         createdAt: '2024-01-05T16:45:00Z',
         notStartedCount: 5,
         ongoingCount: 1,
         completedCount: 2,
+        ownerLocalId: 1,
+        updatedAt: '',
       ),
       TaskGroup(
-        id: 5,
+        localId: 5,
         name: 'UI/UX Research',
         description: 'User experience research and interface improvements',
         createdAt: '2024-01-03T11:30:00Z',
         notStartedCount: 0,
         ongoingCount: 0,
         completedCount: 10,
+        ownerLocalId: 1,
+        updatedAt: '2024-01-03T11:30:00Z',
       ),
       TaskGroup(
-        id: 6,
+        localId: 6,
         name: 'Security Audit',
         description: 'Comprehensive security assessment and improvements',
-        createdAt: '2024-01-01T08:00:00Z',
+        createdAt: '2025-01-01T08:00:00Z',
         notStartedCount: 8,
         ongoingCount: 4,
         completedCount: 1,
+        ownerLocalId: 1,
+        updatedAt: '2025-01-01T08:00:00Z',
       ),
     ];
   }
@@ -151,31 +163,6 @@ class _GroupPageState extends State<GroupPage> {
     });
   }
 
-  String formatDate(String dateStr) {
-    try {
-      final date = DateTime.parse(dateStr);
-      return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year} ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
-    } catch (e) {
-      return dateStr;
-    }
-  }
-
-  Color getProgressColor(int notStarted, int ongoing, int completed) {
-    final total = notStarted + ongoing + completed;
-    if (total == 0) return Colors.grey;
-
-    final completedRatio = completed / total;
-    if (completedRatio >= 0.7) return Colors.green;
-    if (completedRatio >= 0.3) return Colors.orange;
-    return Colors.red;
-  }
-
-  double getProgressValue(int notStarted, int ongoing, int completed) {
-    final total = notStarted + ongoing + completed;
-    if (total == 0) return 0;
-    return (ongoing * 0.5 + completed) / total;
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -204,23 +191,19 @@ class _GroupPageState extends State<GroupPage> {
               controller: filterTaskGroups,
               hintText: 'Search',
               prefixIcon: Icon(Icons.search, color: Color(0xFF8c8c8c)),
+              fontSize: 16,
+              isRounded: true,
             ),
           ),
-
           Container(
             padding: EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
                 Text(
                   'Sort by :',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.black87,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 16, color: Colors.black),
                 ),
                 SizedBox(width: 12),
-
                 Expanded(
                   child: Row(
                     children: [
@@ -232,11 +215,15 @@ class _GroupPageState extends State<GroupPage> {
                               selectedSort == 'Name'
                                   ? Color(0xFF7B6EF2)
                                   : Colors.white,
+                          borderColor:
+                              selectedSort == 'Name'
+                                  ? Color(0xFF7B6EF2)
+                                  : Color(0xE18C8C8C),
                           textColor:
                               selectedSort == 'Name'
                                   ? Colors.white
-                                  : Color(0xFF7B6EF2),
-                          isFilled: selectedSort == 'Name',
+                                  : Color(0xE18C8C8C),
+                          isFilled: true,
                           padding: EdgeInsets.symmetric(
                             vertical: 8,
                             horizontal: 16,
@@ -252,11 +239,15 @@ class _GroupPageState extends State<GroupPage> {
                               selectedSort == 'Date'
                                   ? Color(0xFF7B6EF2)
                                   : Colors.white,
+                          borderColor:
+                              selectedSort == 'Date'
+                                  ? Color(0xFF7B6EF2)
+                                  : Color(0xE18C8C8C),
                           textColor:
                               selectedSort == 'Date'
                                   ? Colors.white
-                                  : Color(0xFF7B6EF2),
-                          isFilled: selectedSort == 'Date',
+                                  : Color(0xE18C8C8C),
+                          isFilled: true,
                           padding: EdgeInsets.symmetric(
                             vertical: 8,
                             horizontal: 16,
@@ -269,9 +260,7 @@ class _GroupPageState extends State<GroupPage> {
               ],
             ),
           ),
-
           SizedBox(height: 16),
-
           Expanded(
             child:
                 isLoading
@@ -284,7 +273,21 @@ class _GroupPageState extends State<GroupPage> {
                         padding: EdgeInsets.symmetric(horizontal: 16),
                         itemCount: filteredTaskGroups.length,
                         itemBuilder: (context, index) {
-                          return _buildTaskGroupCard(filteredTaskGroups[index]);
+                          return TaskGroupCard(
+                            taskGroup: filteredTaskGroups[index],
+                            // Optional: you can also add custom onTap behavior
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder:
+                                      (context) => DetailGroupPage(
+                                        taskGroup: filteredTaskGroups[index],
+                                      ),
+                                ),
+                              );
+                            },
+                          );
                         },
                       ),
                     ),
@@ -295,154 +298,16 @@ class _GroupPageState extends State<GroupPage> {
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => AddGroupPage()),
+            MaterialPageRoute(
+              builder:
+                  (context) =>
+                      GroupFormPage(initialGroup: null, creatorUserId: 1),
+            ),
           );
         },
         backgroundColor: Color(0xFF7B6EF2),
         child: Icon(Icons.add, color: Colors.white),
       ),
-    );
-  }
-
-  Widget _buildTaskGroupCard(TaskGroup taskGroup) {
-    final progressValue = getProgressValue(
-      taskGroup.notStartedCount,
-      taskGroup.ongoingCount,
-      taskGroup.completedCount,
-    );
-
-    return Container(
-      margin: EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha(13),
-            blurRadius: 10,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: InkWell(
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => DetailGroupPage(taskGroup: taskGroup),
-            ),
-          );
-        },
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: EdgeInsets.all(16),
-          child: Row(
-            children: [
-              CircularPercentIndicator(
-                radius: 30.0,
-                lineWidth: 10.0,
-                percent: progressValue,
-                center: Text(
-                  '${(progressValue * 100).round()}%',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black87,
-                  ),
-                ),
-                progressColor: Color(0xFF7B6EF2),
-                backgroundColor: Color(0xFFD9D9D9),
-                circularStrokeCap: CircularStrokeCap.round,
-              ),
-              SizedBox(width: 16),
-
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      taskGroup.name,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black87,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      'Created by User',
-                      style: TextStyle(fontSize: 12, color: Colors.grey[500]),
-                    ),
-
-                    Divider(
-                      color: Color(0xFFD9D9D9),
-                      thickness: 2,
-                      indent: 0,
-                      endIndent: 8,
-                    ),
-
-                    SizedBox(height: 8),
-
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 12,
-                      alignment: WrapAlignment.start,
-                      children: [
-                        _buildStatusIndicator(
-                          '${taskGroup.notStartedCount} Not Started',
-                          Colors.red,
-                        ),
-                        SizedBox(width: 12),
-                        _buildStatusIndicator(
-                          '${taskGroup.ongoingCount} On Going',
-                          Colors.orange,
-                        ),
-                        SizedBox(height: 4),
-                        _buildStatusIndicator(
-                          '${taskGroup.completedCount} Completed',
-                          Colors.green,
-                        ),
-                      ],
-                    ),
-
-                    SizedBox(height: 8),
-
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Text(
-                          'Updated: ${formatDate(taskGroup.createdAt)}',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: Colors.grey[400],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStatusIndicator(String text, Color color) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 6,
-          height: 6,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-        ),
-        SizedBox(width: 4),
-        Text(text, style: TextStyle(fontSize: 12, color: Colors.grey[600])),
-      ],
     );
   }
 
@@ -474,11 +339,6 @@ class _GroupPageState extends State<GroupPage> {
             onPressed: () {
               if (searchQuery.isNotEmpty) {
                 filterTaskGroups('');
-              } else {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) => AddGroupPage()),
-                );
               }
             },
             icon: Icon(
@@ -486,7 +346,7 @@ class _GroupPageState extends State<GroupPage> {
               color: Colors.white,
             ),
             label: Text(
-              searchQuery.isNotEmpty ? 'Clear Search' : 'Create Task Group',
+              searchQuery.isNotEmpty ? 'Clear Search' : '',
               style: TextStyle(color: Colors.white),
             ),
             style: ElevatedButton.styleFrom(

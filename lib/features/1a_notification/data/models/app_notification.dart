@@ -1,94 +1,128 @@
-class Notification {
-  final int? id;
-  final int taskId;
+import 'package:timezone/timezone.dart';
+
+class AppNotification {
+  final int? localId;
+  final String? remoteId;
+  final int taskLocalId;
+
   final String notificationType;
   final DateTime scheduledTime;
   final String title;
   final String body;
+
   final bool isSent;
   final bool isRead;
-  final DateTime createdAt;
+  final bool isSynced;
+  final bool isDeleted;
+  final String createdAt;
+  final String updatedAt;
 
-  Notification({
-    this.id,
-    required this.taskId,
+  AppNotification({
+    this.localId,
+    this.remoteId,
+    required this.taskLocalId,
+
     required this.notificationType,
     required this.scheduledTime,
     required this.title,
     required this.body,
+
     this.isSent = false,
     this.isRead = false,
+    this.isSynced = false,
+    this.isDeleted = false,
     required this.createdAt,
+    required this.updatedAt,
   });
 
-  factory Notification.fromMap(Map<String, dynamic> map) {
-    return Notification(
-      id: map['id'],
-      taskId: map['task_id'],
+  factory AppNotification.fromMap(Map<String, dynamic> map) {
+    return AppNotification(
+      localId: map['local_id'],
+      remoteId: map['remote_id'],
+      taskLocalId: map['task_local_id'],
+
       notificationType: map['notification_type'],
-      scheduledTime: DateTime.parse(map['scheduled_time']),
+      scheduledTime: map['scheduled_time'],
       title: map['title'],
       body: map['body'],
+
       isSent: map['is_sent'] == 1,
       isRead: map['is_read'] == 1,
-      createdAt: DateTime.parse(map['created_at']),
+      isSynced: map['is_synced'] == 1,
+      isDeleted: map['is_deleted'] == 1,
+      createdAt: map['created_at'],
+      updatedAt: map['updated_at'],
     );
   }
 
   Map<String, dynamic> toMap() {
     return {
-      'id': id,
-      'task_id': taskId,
+      'local_id': localId,
+      'remote_id': remoteId,
+
       'notification_type': notificationType,
-      'scheduled_time': scheduledTime.toIso8601String(),
+      'scheduled_time': scheduledTime,
       'title': title,
       'body': body,
+
       'is_sent': isSent ? 1 : 0,
       'is_read': isRead ? 1 : 0,
-      'created_at': createdAt.toIso8601String(),
+      'is_synced': isSynced ? 1 : 0,
+      'is_deleted': isDeleted ? 1 : 0,
+      'created_at': createdAt,
+      'updated_at': updatedAt,
     };
   }
 
-  Notification copyWith({
-    int? id,
-    int? taskId,
+  AppNotification copyWith({
+    int? localId,
+    String? remoteId,
+    int? taskLocalId,
     String? notificationType,
     DateTime? scheduledTime,
     String? title,
     String? body,
     bool? isSent,
     bool? isRead,
-    DateTime? createdAt,
+    bool? isSynced,
+    bool? isDeleted,
+    String? createdAt,
+    String? updatedAt,
   }) {
-    return Notification(
-      id: id ?? this.id,
-      taskId: taskId ?? this.taskId,
+    return AppNotification(
+      localId: localId ?? this.localId,
+      remoteId: remoteId ?? this.remoteId,
+      taskLocalId: taskLocalId ?? this.taskLocalId,
       notificationType: notificationType ?? this.notificationType,
       scheduledTime: scheduledTime ?? this.scheduledTime,
       title: title ?? this.title,
       body: body ?? this.body,
       isSent: isSent ?? this.isSent,
       isRead: isRead ?? this.isRead,
+      isSynced: isSynced ?? this.isSynced,
+      isDeleted: isDeleted ?? this.isDeleted,
       createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
     );
   }
 
   @override
   String toString() {
-    return 'Notification{id: $id, taskId: $taskId, notificationType: $notificationType, scheduledTime: $scheduledTime, title: $title, body: $body, isSent: $isSent, isRead: $isRead, createdAt: $createdAt}';
+    return 'AppNotification{id: $localId, taskId: $taskLocalId, notificationType: $notificationType, scheduledTime: $scheduledTime, title: $title, body: $body, isSent: $isSent, isRead: $isRead, createdAt: $createdAt, updatedAt: $updatedAt}';
   }
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is Notification &&
+      other is AppNotification &&
           runtimeType == other.runtimeType &&
-          id == other.id &&
-          taskId == other.taskId &&
+          localId == other.localId &&
+          taskLocalId == other.taskLocalId &&
           notificationType == other.notificationType;
 
   @override
-  int get hashCode => id.hashCode ^ taskId.hashCode ^ notificationType.hashCode;
+  int get hashCode =>
+      localId.hashCode ^ taskLocalId.hashCode ^ notificationType.hashCode;
 
   static const String threeDays = '3_days';
   static const String oneDay = '1_day';

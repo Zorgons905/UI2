@@ -4,7 +4,9 @@ class FocusTimer {
   final int focusTime;
   final int breakTime;
   final int section;
+  final bool isDeleted;
   final String createdAt;
+  final String updatedAt;
 
   FocusTimer({
     this.id,
@@ -12,7 +14,9 @@ class FocusTimer {
     required this.focusTime,
     required this.breakTime,
     required this.section,
+    required this.isDeleted,
     required this.createdAt,
+    required this.updatedAt,
   });
 
   factory FocusTimer.fromMap(Map<String, dynamic> map) {
@@ -22,6 +26,8 @@ class FocusTimer {
       focusTime: map['focus_time'],
       breakTime: map['break_time'],
       section: map['section'],
+      isDeleted: map['is_deleted'] == 1,
+      updatedAt: map['updated_at'],
       createdAt: map['created_at'],
     );
   }
@@ -33,6 +39,8 @@ class FocusTimer {
       'focus_time': focusTime,
       'break_time': breakTime,
       'section': section,
+      'is_deleted': isDeleted ? 1 : 0,
+      'updated_at': updatedAt,
       'created_at': createdAt,
     };
   }

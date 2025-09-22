@@ -1,6 +1,6 @@
 import 'package:dokie/features/2a_task/domain/task_helper.dart';
-import 'package:flutter/material.dart' hide Notification;
-import '/features/1a_notification/data/models/notification.dart';
+import 'package:flutter/material.dart';
+import '/features/1a_notification/data/models/app_notification.dart';
 
 import '/features/2a_task/data/models/task.dart';
 import '/features/2_group/data/models/task_group.dart';
@@ -14,7 +14,7 @@ Future<bool> deleteConfirmationDialog(
   Task? task,
   TaskGroup? group,
   FocusTimer? timer,
-  Notification? notification,
+  AppNotification? notification,
 ) async {
   final result = await showDialog<bool>(
     context: context,
@@ -34,7 +34,7 @@ Future<bool> deleteConfirmationDialog(
                 padding: const EdgeInsets.symmetric(horizontal: 24.0),
                 child: Text(
                   'Are you sure you want to delete '
-                  "${task!.taskName}"
+                  "${task!.name}"
                   "${timer!.name}"
                   "${group!.name}"
                   "${notification!.title}"
@@ -79,17 +79,14 @@ Future<bool> deleteConfirmationDialog(
                     height: 40,
                     child: ElevatedButton(
                       onPressed: () async {
-                        await TaskHelper.deleteTask(task.id);
+                        await TaskHelper.deleteTask(task.localId);
                         Navigator.pop(context);
 
                         await FocusTimerHelper.deleteFocusTimer(timer.id);
                         Navigator.pop(context, true);
 
-                        await TaskGroupHelper.deleteTaskGroup(group.id);
-                        Navigator.pop(
-                          context,
-                          true,
-                        ); // Kembali ke TaskGroupPage, trigger refresh
+                        await TaskGroupHelper.deleteTaskGroup(group.localId);
+                        Navigator.pop(context, true);
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFFFF5454),

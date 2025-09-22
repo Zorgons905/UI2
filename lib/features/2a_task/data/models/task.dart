@@ -1,47 +1,90 @@
 class Task {
-  final int? id;
-  final String taskName;
-  final String? taskDesc;
-  final String? taskAttachment;
+  final int? localId;
+  final String? remoteId;
+  final int taskGroupLocalId;
+  final String? taskGroupRemoteId;
+
+  final String name;
+  final String? note;
+
   final String date;
   final String time;
+  final bool militaryFormat;
   final int progress;
-  final int taskGroupId;
+
+  final int? reminderMinutes;
+  final String? repeatType;
+
+  final bool isSynced;
+  final bool isDeleted;
+  final String createdAt;
+  final String updatedAt;
 
   Task({
-    this.id,
-    required this.taskName,
-    this.taskDesc,
-    this.taskAttachment,
+    this.localId,
+    this.remoteId,
+    required this.taskGroupLocalId,
+    this.taskGroupRemoteId,
+
+    required this.name,
+    this.note,
+
     required this.date,
     required this.time,
-    required this.taskGroupId,
+    this.militaryFormat = true,
     this.progress = 0,
+    this.reminderMinutes = 1440,
+    this.repeatType = "none",
+
+    this.isSynced = false,
+    this.isDeleted = false,
+    required this.createdAt,
+    required this.updatedAt,
   });
 
   factory Task.fromMap(Map<String, dynamic> map) {
     return Task(
-      id: map['id'],
-      taskName: map['task_name'],
-      taskDesc: map['task_desc'],
-      taskAttachment: map['task_attachment'],
-      date: map['date'] ?? '',
-      time: map['time'] ?? '',
-      progress: map['progress'] ?? 0,
-      taskGroupId: map['task_group_id'],
+      localId: map['local_id'],
+      remoteId: map['remote_id'],
+      taskGroupLocalId: map['task_group_local_id'],
+
+      name: map['name'],
+      note: map['note'],
+
+      date: map['date'],
+      time: map['time'],
+      militaryFormat: map['military_format'],
+      progress: map['progress'],
+      reminderMinutes: map['reminder_minutes'],
+      repeatType: map['repeat_type'],
+
+      isSynced: map['is_synced'] == 1,
+      isDeleted: map['is_deleted'] == 1,
+      createdAt: map['created_at'],
+      updatedAt: map['updated_at'],
     );
   }
 
   Map<String, dynamic> toMap() {
     return {
-      'id': id,
-      'task_name': taskName,
-      'task_desc': taskDesc,
-      'task_attachment': taskAttachment,
+      'local_id': localId,
+      'remote_id': remoteId,
+      'task_group_local_id': taskGroupLocalId,
+
+      'name': name,
+      'note': note,
+
       'date': date,
       'time': time,
+      'military_format': militaryFormat,
       'progress': progress,
-      'task_group_id': taskGroupId,
+      'reminder_minutes': reminderMinutes,
+      'repeat_type': repeatType,
+
+      'is_synced': isSynced ? 1 : 0,
+      'is_deleted': isDeleted ? 1 : 0,
+      'created_at': createdAt,
+      'updated_at': updatedAt,
     };
   }
 }

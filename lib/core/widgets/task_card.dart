@@ -1,154 +1,159 @@
 import 'package:dokie/features/2a_task/data/models/task.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_lucide/flutter_lucide.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class TaskCard extends StatelessWidget {
   final Task task;
-  final String title;
-  final String description;
-  final Color color;
+  final VoidCallback onTap;
 
-  const TaskCard({
-    required this.task,
-    required this.title,
-    required this.description,
-    required this.color,
-    super.key,
-  });
+  const TaskCard({super.key, required this.task, required this.onTap});
 
-  void _launchURL(String url) async {
-    final uri = Uri.parse(url);
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
+  Color getProgressColor() {
+    if (task.progress <= 20) {
+      return Color(0xFFFF5454);
+    } else if (task.progress <= 60) {
+      return Color(0xFFF2B900);
     } else {
-      throw 'Could not launch $url';
+      return Color(0xFF38D300);
     }
+  }
+
+  String checkDay(String date) {
+    final today = DateTime.now();
+    final unknownDay = DateTime.parse(date);
+    String dayCategories = "";
+
+    if ((today.year == unknownDay.year) && (today.month == unknownDay.month)) {
+      if (today.day == unknownDay.day) {
+        dayCategories = "Today";
+      } else if ((today.day + 1) == unknownDay.day) {
+        dayCategories = "Tomorrow";
+      } else if ((today.day - 1) == unknownDay.day) {
+        dayCategories = "Yesterday";
+      } else {
+        dayCategories = date;
+      }
+    } else {
+      dayCategories = date;
+    }
+
+    return dayCategories;
   }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.only(bottom: 8),
-      padding: EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Color(0xff7E1AD1), width: 2),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.black,
-                  ),
-                ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.symmetric(vertical: 6),
+        child: Card(
+          color: Colors.white,
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(12),
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    task.time,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.black,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-
-          SizedBox(height: 4),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child:
-                    description.isNotEmpty
-                        ? Text(
-                          description,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w400,
-                            color: Colors.grey[600],
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        )
-                        : SizedBox.shrink(),
-              ),
-              const SizedBox(width: 8),
-              if (task.taskAttachment != null &&
-                  task.taskAttachment!.isNotEmpty)
-                InkWell(
-                  onTap: () => _launchURL(task.taskAttachment!),
-                  borderRadius: BorderRadius.circular(8),
-                  child: Container(
-                    padding: EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: Color(0xff7E1AD1), width: 1),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Icon(
-                      LucideIcons.link,
-                      size: 16,
-                      color: Color(0xff7E1AD1),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-
-          SizedBox(height: 8),
-
-          // Progress bar
-          Row(
-            children: [
-              Expanded(
-                child: Container(
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                  child: Row(
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
-                        flex: task.progress,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Color(0xff7E1AD1),
-                            borderRadius: BorderRadius.circular(2),
+                        child: Text(
+                          task.name,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF7B6EF2),
+                            fontSize: 14,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      Text(
+                        "${checkDay(task.date)}, ${task.time}",
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.grey,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (task.note != null) ...[
+                    SizedBox(height: 4),
+                    Text(
+                      task.note!,
+                      style: TextStyle(color: Colors.black87, fontSize: 11),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                  if (task != null) ...[
+                    SizedBox(height: 8),
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.grey[100],
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Transform.rotate(
+                            angle: 0.78539816,
+                            child: Icon(
+                              Icons.attach_file,
+                              size: 14,
+                              color: Color(0xFF7B6EF2),
+                            ),
+                          ),
+                          SizedBox(width: 4),
+                          Text(
+                            'Attachment',
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: Color(0xFF7B6EF2),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: LinearProgressIndicator(
+                            value: task.progress / 100,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              getProgressColor(),
+                            ),
+                            backgroundColor: Colors.grey[300],
+                            minHeight: 8,
                           ),
                         ),
                       ),
-                      Expanded(flex: 100 - task.progress, child: Container()),
+                      SizedBox(width: 8),
+                      Text(
+                        '${task.progress}%',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
+                      ),
                     ],
                   ),
-                ),
+                ],
               ),
-              SizedBox(width: 8),
-              Text(
-                '${task.progress}%',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.black,
-                ),
-              ),
-            ],
+            ),
           ),
-        ],
+        ),
       ),
     );
   }

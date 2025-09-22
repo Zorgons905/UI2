@@ -1,10 +1,10 @@
-import 'package:dokie/features/1a_notification/data/models/notification.dart';
+import 'package:dokie/features/1a_notification/data/models/app_notification.dart';
 import 'package:dokie/features/1a_notification/domain/notification_helper.dart';
-import 'package:flutter/material.dart' hide Notification;
+import 'package:flutter/material.dart' hide AppNotification;
 import 'package:flutter_lucide/flutter_lucide.dart';
 
 class NotificationCardList extends StatelessWidget {
-  final List<Notification> notifications;
+  final List<AppNotification> notifications;
   final VoidCallback? onRefresh;
 
   const NotificationCardList({
@@ -68,7 +68,7 @@ class NotificationCardList extends StatelessWidget {
 }
 
 class NotificationCard extends StatelessWidget {
-  final Notification notification;
+  final AppNotification notification;
   final VoidCallback? onRefresh;
 
   const NotificationCard({
@@ -79,13 +79,13 @@ class NotificationCard extends StatelessWidget {
 
   Color _getNotificationTypeColor() {
     switch (notification.notificationType) {
-      case Notification.threeDays:
+      case AppNotification.threeDays:
         return const Color(0xFF2196F3);
-      case Notification.oneDay:
+      case AppNotification.oneDay:
         return const Color(0xFF2196F3);
-      case Notification.sixHours:
+      case AppNotification.sixHours:
         return const Color(0xFFFF1744);
-      case Notification.threeHours:
+      case AppNotification.threeHours:
         return const Color(0xFFFF1744);
       default:
         return const Color(0xFF2196F3);
@@ -94,11 +94,11 @@ class NotificationCard extends StatelessWidget {
 
   IconData _getNotificationTypeIcon() {
     switch (notification.notificationType) {
-      case Notification.threeDays:
-      case Notification.oneDay:
+      case AppNotification.threeDays:
+      case AppNotification.oneDay:
         return LucideIcons.clock;
-      case Notification.sixHours:
-      case Notification.threeHours:
+      case AppNotification.sixHours:
+      case AppNotification.threeHours:
         return LucideIcons.triangle_alert;
       default:
         return LucideIcons.bell;
@@ -107,11 +107,11 @@ class NotificationCard extends StatelessWidget {
 
   String _getNotificationTitle() {
     switch (notification.notificationType) {
-      case Notification.threeDays:
-      case Notification.oneDay:
+      case AppNotification.threeDays:
+      case AppNotification.oneDay:
         return 'Reminder for ${_extractTaskName()}';
-      case Notification.sixHours:
-      case Notification.threeHours:
+      case AppNotification.sixHours:
+      case AppNotification.threeHours:
         return 'Deadline for ${_extractTaskName()}';
       default:
         return notification.title;
@@ -128,13 +128,13 @@ class NotificationCard extends StatelessWidget {
     final taskName = _extractTaskName();
 
     switch (notification.notificationType) {
-      case Notification.threeDays:
+      case AppNotification.threeDays:
         return '$taskName\nTask due in 3 days';
-      case Notification.oneDay:
+      case AppNotification.oneDay:
         return '$taskName\nTask due tomorrow';
-      case Notification.sixHours:
+      case AppNotification.sixHours:
         return '$taskName\nTask due in 6 hours';
-      case Notification.threeHours:
+      case AppNotification.threeHours:
         return '$taskName\nTask due in 3 hours';
       default:
         return notification.body;
@@ -143,8 +143,8 @@ class NotificationCard extends StatelessWidget {
 
   Future<void> _markAsRead(BuildContext context) async {
     try {
-      if (notification.id != null && !notification.isRead) {
-        await NotificationHelper.markNotificationAsRead(notification.id!);
+      if (notification.localId != null && !notification.isRead) {
+        await NotificationHelper.markNotificationAsRead(notification.localId!);
         if (onRefresh != null) {
           onRefresh!();
         }

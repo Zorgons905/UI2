@@ -3,10 +3,11 @@ import 'dart:math' as math;
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:dokie/core/widgets/calendar.dart';
 import 'package:dokie/core/widgets/edit_task_bottom_sheet.dart';
-import 'package:dokie/core/widgets/home_task_card.dart';
 import 'package:dokie/core/widgets/tab_data.dart';
+import 'package:dokie/core/widgets/task_card.dart';
 import 'package:dokie/features/1a_notification/presentation/notification_page.dart';
 import 'package:dokie/features/2a_task/data/models/task.dart';
+import 'package:dokie/features/2a_task/presentation/task_form_page.dart';
 import 'package:dokie/localizations/locales.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localization/flutter_localization.dart';
@@ -27,114 +28,103 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   late DateFormat day;
   late DateFormat dayNames;
 
-  bool _calendarCompact = true;
+  // Calendar height constants
+  static const double _compactCalendarHeight = 125.0;
+  static const double _expandedCalendarHeight = 275.0;
+  static const double _headerHeight = 80.0;
+
+  // Minimum scroll distance to ensure calendar can always be hidden
+  static const double _minScrollableHeight = 300.0;
+
+  // Calendar state variables
+  late bool _calendarCompact;
+  double _calendarHeight = _compactCalendarHeight;
+  bool _showCalendar = true;
+  double _scrollOffset = 0.0;
+  bool isAppBarCollapsed = false;
 
   List<Task> _tasks = [];
   Map<int, String> _groupNames = {};
   bool _isLoading = true;
-
-  // Variabel untuk tracking scroll state
-  double _scrollOffset = 0.0;
-  bool _showCalendar = true;
-  bool _isAppBarCollapsed = false;
   DateTime selectedDate = DateTime.now();
 
   late AnimationController _animationController;
 
   final Map<String, List<Task>> _dummyTasks = {
-    '2025-09-15': [
+    '2025-09-21': [
       Task(
-        id: 1,
-        taskName: 'Morning Meeting with Team',
-        taskGroupId: 1,
-        date: '2025-09-15',
-        time: '09:00',
-        progress: 100,
+        localId: 1,
+        name: 'Algoritma Genetika',
+        note:
+            'Tugas dikumpulkan di ethol format .pdf. Sertakan link google colabs.',
+        date: '2025-09-21',
+        time: '15:00',
+        progress: 80,
+        taskGroupLocalId: 1,
+        createdAt: 'xxxxxx',
+        updatedAt: 'xxxxxx',
       ),
       Task(
-        id: 16,
-        taskName: 'Code Review Session Long Name That Should Wrap',
-        taskGroupId: 1,
-        date: '2025-09-15',
-        time: '09:30',
-        progress: 75,
-      ),
-      Task(
-        id: 17,
-        taskName: 'UI/UX Design Sprint',
-        taskGroupId: 2,
-        date: '2025-09-15',
-        time: '10:00',
+        localId: 3,
+        name: 'PPT Perceptron',
+        note:
+            'Tugas dikumpulkan di ethol format .pdf. Sertakan link google colabs.',
+        date: '2025-09-21',
+        time: '14:30',
         progress: 50,
+        taskGroupLocalId: 1,
+        createdAt: 'xxxxxx',
+        updatedAt: 'xxxxxx',
+      ),
+      // Add more tasks for testing
+      Task(
+        localId: 4,
+        name: 'Machine Learning Model',
+        note: 'Implement and train a basic ML model with documentation.',
+        date: '2025-09-21',
+        time: '10:00',
+        progress: 0,
+        taskGroupLocalId: 1,
+        createdAt: 'xxxxxx',
+        updatedAt: 'xxxxxx',
       ),
       Task(
-        id: 18,
-        taskName: 'Team Standup Meeting',
-        taskGroupId: 1,
-        date: '2025-09-15',
-        time: '10:30',
+        localId: 5,
+        name: 'Data Visualization',
+        note: 'Create interactive charts and graphs using matplotlib/plotly.',
+        date: '2025-09-21',
+        time: '16:00',
         progress: 100,
+        taskGroupLocalId: 1,
+        createdAt: 'xxxxxx',
+        updatedAt: 'xxxxxx',
       ),
       Task(
-        id: 2,
-        taskName: 'Database Optimization Task',
-        taskGroupId: 2,
-        date: '2025-09-15',
-        time: '14:00',
-        progress: 75,
-      ),
-      Task(
-        id: 3,
-        taskName: 'Client Presentation Preparation',
-        taskGroupId: 3,
-        date: '2025-09-15',
-        time: '16:30',
-        progress: 25,
-      ),
-      Task(
-        id: 19,
-        taskName: 'Documentation Update',
-        taskGroupId: 4,
-        date: '2025-09-15',
-        time: '17:00',
-        progress: 90,
-      ),
-      Task(
-        id: 20,
-        taskName: 'Performance Testing',
-        taskGroupId: 2,
-        date: '2025-09-15',
-        time: '18:00',
-        progress: 60,
+        localId: 6,
+        name: 'Database Design',
+        note: 'Design and implement database schema for the new project.',
+        date: '2025-09-21',
+        time: '09:00',
+        progress: 30,
+        taskGroupLocalId: 1,
+        createdAt: 'xxxxxx',
+        updatedAt: 'xxxxxx',
       ),
     ],
-    '2025-09-16': [
+    '2025-09-22': [
       Task(
-        id: 6,
-        taskName: 'Flutter Workshop',
-        taskGroupId: 5,
-        date: '2025-09-16',
-        time: '09:30',
-        progress: 0,
-      ),
-      Task(
-        id: 7,
-        taskName: 'API Integration Testing',
-        taskGroupId: 2,
-        date: '2025-09-16',
-        time: '11:00',
-        progress: 25,
-      ),
-      Task(
-        id: 8,
-        taskName: 'Weekly Report',
-        taskGroupId: 4,
-        date: '2025-09-16',
-        time: '17:00',
-        progress: 0,
+        localId: 2,
+        name: 'Perhitungan Xor',
+        note:
+            'Tugas dikumpulkan di ethol format .pdf. Sertakan link google colabs.',
+        date: '2025-09-22',
+        time: '20:00',
+        progress: 20,
+        taskGroupLocalId: 1,
+        createdAt: 'xxxxxx',
+        updatedAt: 'xxxxxx',
       ),
     ],
-    // ... data lainnya tetap sama
   };
 
   final List<TabData> _tabs = [
@@ -162,13 +152,18 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
 
   @override
   void initState() {
+    final locale = Intl.defaultLocale ?? "id_ID";
+
     super.initState();
     _animationController = AnimationController(
       duration: Duration(milliseconds: 300),
       vsync: this,
     );
 
-    final locale = Intl.defaultLocale ?? "id_ID";
+    // Initialize calendar state
+    _calendarCompact = true;
+    _updateCalendarHeight();
+
     month = DateFormat('MMMM', locale);
     year = DateFormat('yyyy', locale);
     day = DateFormat('dd', locale);
@@ -179,16 +174,62 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     _loadTasks();
   }
 
+  void _updateCalendarHeight() {
+    _calendarHeight =
+        _calendarCompact ? _compactCalendarHeight : _expandedCalendarHeight;
+  }
+
   void _onScroll() {
-    setState(() {
-      _scrollOffset = _scrollController.offset;
+    final newScrollOffset = _scrollController.offset;
+    final newShowCalendar = newScrollOffset <= 10; // Small tolerance
+    final newIsAppBarCollapsed = newScrollOffset > 50;
 
-      // Calendar visibility logic - hide immediately on any scroll
-      _showCalendar = _scrollOffset <= 0;
+    // Only update state if there's a meaningful change
+    if (_scrollOffset != newScrollOffset ||
+        _showCalendar != newShowCalendar ||
+        isAppBarCollapsed != newIsAppBarCollapsed) {
+      setState(() {
+        _scrollOffset = newScrollOffset;
+        _showCalendar = newShowCalendar;
+        isAppBarCollapsed = newIsAppBarCollapsed;
+      });
+    }
+  }
 
-      // AppBar collapse state - collapse immediately on any scroll
-      _isAppBarCollapsed = _scrollOffset > 0;
-    });
+  // Method to get current space for calendar based on scroll position
+  double get spaceForCalendarHeight {
+    if (!_showCalendar) return 0.0;
+
+    // Smooth transition based on scroll offset
+    if (_scrollOffset <= 0) {
+      return _calendarHeight;
+    } else if (_scrollOffset < 50) {
+      // Gradual reduction as user scrolls
+      double progress = _scrollOffset / 50;
+      return _calendarHeight * (1 - progress);
+    } else {
+      return 0.0;
+    }
+  }
+
+  // Calculate minimum height needed to ensure scrollability
+  double _calculateMinContentHeight(BuildContext context) {
+    final screenHeight = MediaQuery.of(context).size.height;
+    final appBarHeight = 200.0; // SliverAppBar expanded height
+    final tabHeaderHeight = _headerHeight;
+    final calendarHeight = _calendarHeight;
+    final bottomNavHeight = 60.0; // Bottom navigation bar height
+
+    // Minimum height needed to allow full calendar collapse
+    final minRequiredHeight =
+        screenHeight -
+        appBarHeight -
+        bottomNavHeight +
+        calendarHeight +
+        tabHeaderHeight +
+        _minScrollableHeight;
+
+    return minRequiredHeight;
   }
 
   @override
@@ -265,37 +306,41 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         children: [
           CustomScrollView(
             controller: _scrollController,
-            physics: ClampingScrollPhysics(),
+            physics:
+                AlwaysScrollableScrollPhysics(), // Ensure always scrollable
             slivers: <Widget>[
               _buildSliverAppBar(),
               _buildCalendarSpacer(),
               _buildStickyTabHeader(),
-              _buildTaskListView(),
-              // Tambah extra space 1 item height + space untuk tombol
-              SliverToBoxAdapter(
-                child: Container(
-                  width: double.infinity,
-                  height: math.max(
-                    50.0,
-                    MediaQuery.of(context).size.height * 0.15,
-                  ),
-                ),
-              ),
+              _buildTaskContent(),
             ],
           ),
           _buildFloatingCalendar(),
           _buildBackToTopButton(),
         ],
       ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder:
+                  (context) =>
+                      TaskFormPage(initialGroup: null, creatorUserId: 1),
+            ),
+          );
+        },
+        backgroundColor: Color(0xFF7B6EF2),
+        child: Icon(Icons.add, color: Colors.white),
+      ),
     );
   }
 
   Widget _buildBackToTopButton() {
-    // Tampilkan tombol hanya jika sudah scroll cukup jauh
     if (_scrollOffset < 200) return SizedBox.shrink();
 
     return Positioned(
-      bottom: 30, // Di atas bottom navigation bar
+      bottom: 30,
       left: 20,
       child: AnimatedOpacity(
         duration: Duration(milliseconds: 300),
@@ -361,7 +406,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       toolbarHeight: 80.0,
       backgroundColor:
           _scrollOffset > 0 ? Color(0xFF7B6EF2) : Colors.transparent,
-      expandedHeight: 200.0,
+      expandedHeight: 180.0,
       pinned: true,
       centerTitle: true,
       title: _buildTitle(),
@@ -390,13 +435,12 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   }
 
   Widget _buildCalendarSpacer() {
-    double calendarHeight =
-        (_scrollOffset <= 0) ? (_calendarCompact ? 125.0 : 275.0) : 0.0;
-
     return SliverToBoxAdapter(
       child: AnimatedContainer(
         duration: Duration(milliseconds: 200),
-        height: calendarHeight,
+        curve: Curves.easeOut,
+        height: spaceForCalendarHeight,
+        child: Container(), // Empty container as spacer
       ),
     );
   }
@@ -405,9 +449,9 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     return SliverPersistentHeader(
       pinned: true,
       delegate: ImprovedStickyHeaderDelegate(
-        minHeight: 80.0,
-        maxHeight: 80.0,
-        isCollapsed: _scrollOffset > 0, // Langsung collapse ketika ada scroll
+        minHeight: _headerHeight,
+        maxHeight: _headerHeight,
+        isCollapsed: _scrollOffset > 0,
         child: Container(
           decoration: BoxDecoration(
             color: Colors.white,
@@ -418,6 +462,16 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                       topLeft: Radius.circular(25),
                       topRight: Radius.circular(25),
                     ),
+            boxShadow:
+                _scrollOffset > 0
+                    ? [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 4,
+                        offset: Offset(0, 2),
+                      ),
+                    ]
+                    : [],
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -484,114 +538,141 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildTaskListView() {
-    return SliverList(
-      delegate: SliverChildBuilderDelegate(
-        (BuildContext context, int index) {
-          if (_isLoading) {
-            return const SizedBox(
-              height: 200,
-              child: Center(
-                child: CircularProgressIndicator(color: Color(0xFF7B6EF2)),
-              ),
-            );
-          }
-
-          if (_tasks.isEmpty) {
-            double screenHeight = MediaQuery.of(context).size.height;
-            double minHeight = screenHeight - 200;
-
-            return Container(
-              alignment: Alignment.topCenter,
-              height: math.max(200, minHeight),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(height: 50),
-                  Icon(Icons.task_alt, size: 48, color: Colors.grey),
-                  SizedBox(height: 20),
-                  Text(
-                    "No tasks for this day",
-                    style: TextStyle(color: Colors.grey, fontSize: 16),
+  Widget _buildTaskContent() {
+    return SliverToBoxAdapter(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: _calculateMinContentHeight(context),
+        ),
+        child:
+            _isLoading
+                ? Container(
+                  height: 200,
+                  child: Center(
+                    child: CircularProgressIndicator(color: Color(0xFF7B6EF2)),
                   ),
-                ],
-              ),
-            );
-          }
+                )
+                : _tasks.isEmpty
+                ? _buildEmptyState()
+                : _buildTaskList(),
+      ),
+    );
+  }
 
-          if (index < _tasks.length) {
-            final task = _tasks[index];
-            return Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16.0,
-                vertical: 6.0,
-              ),
-              child: HomeTaskCard(
-                task: task,
-                onTap: () async {
-                  final result = await showModalBottomSheet(
-                    context: context,
-                    isScrollControlled: true,
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(20),
-                      ),
+  Widget _buildEmptyState() {
+    return Container(
+      padding: EdgeInsets.symmetric(vertical: 50),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.start,
+        children: [
+          SizedBox(height: 50),
+          Icon(Icons.task_alt, size: 48, color: Colors.grey),
+          SizedBox(height: 20),
+          Text(
+            "No tasks for this day",
+            style: TextStyle(color: Colors.grey, fontSize: 16),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTaskList() {
+    return RefreshIndicator(
+      onRefresh: _loadTasks,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 16),
+        child: Column(
+          children: [
+            // Task items
+            ..._tasks
+                .map(
+                  (task) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6.0),
+                    child: TaskCard(
+                      task: task,
+                      onTap: () async {
+                        final result = await showModalBottomSheet(
+                          context: context,
+                          isScrollControlled: true,
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.vertical(
+                              top: Radius.circular(20),
+                            ),
+                          ),
+                          builder: (context) => EditTaskBottomSheet(task: task),
+                        );
+
+                        if (result != null) {
+                          await _loadTasks();
+                        }
+                      },
                     ),
-                    builder: (context) => EditTaskBottomSheet(task: task),
-                  );
+                  ),
+                )
+                .toList(),
 
-                  if (result != null) {
-                    await _loadTasks();
-                  }
-                },
+            // Extra space to ensure scrollability
+            Container(
+              height: math.max(
+                100,
+                _calculateMinContentHeight(context) - (_tasks.length * 118.0),
               ),
-            );
-          }
-
-          // Tambahan spacer untuk memastikan scroll yang cukup
-          double screenHeight = MediaQuery.of(context).size.height;
-          double taskHeight =
-              _tasks.length * 118.0; // ~100px per task + padding
-          double minAdditionalHeight =
-              screenHeight - 400; // Minimum additional space
-
-          return Container(
-            height: math.max(100, minAdditionalHeight - taskHeight),
-          );
-        },
-        childCount:
-            _isLoading || _tasks.isEmpty
-                ? 1
-                : _tasks.length + 1, // +1 untuk spacer
+              child:
+                  _tasks.isEmpty
+                      ? null
+                      : Center(
+                        child: Padding(
+                          padding: EdgeInsets.only(top: 50),
+                          child: Text(
+                            "End of tasks",
+                            style: TextStyle(
+                              color: Colors.grey[400],
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                      ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildFloatingCalendar() {
-    // Calendar hanya muncul ketika tidak ada scroll sama sekali
-    if (_scrollOffset > 0) return SizedBox.shrink();
-
     return Positioned(
-      top: math.max(100 - _scrollOffset, 0),
+      top: math.max(100, 100 - (_scrollOffset * 0.5)), // Smooth movement
       left: 0,
       right: 0,
       child: AnimatedOpacity(
         duration: Duration(milliseconds: 200),
-        opacity: (_scrollOffset <= 0) ? 1.0 : 0.0,
-        child: Calendar(
-          isHomePage: true,
-          taskProvider: getTasksByDateRange,
-          onDateSelected: (date) {
-            setState(() {
-              selectedDate = date;
-            });
-            _loadTasks();
-          },
-          onViewChanged: (isCompact) {
-            setState(() {
-              _calendarCompact = isCompact;
-            });
-          },
+        opacity:
+            _showCalendar ? math.max(0.0, 1.0 - (_scrollOffset / 100)) : 0.0,
+        child: AnimatedContainer(
+          duration: Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+          transform: Matrix4.translationValues(
+            0,
+            _showCalendar ? 0 : -50, // Slide up when hiding
+            0,
+          ),
+          child: Calendar(
+            isHomePage: true,
+            taskProvider: getTasksByDateRange,
+            onDateSelected: (date) {
+              setState(() {
+                selectedDate = date;
+              });
+              _loadTasks();
+            },
+            onViewChanged: (isCompact) {
+              setState(() {
+                _calendarCompact = isCompact;
+                _updateCalendarHeight();
+              });
+            },
+          ),
         ),
       ),
     );

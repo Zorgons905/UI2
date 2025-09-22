@@ -110,6 +110,9 @@ Widget buildTextField({
   Icon? prefixIcon,
   Icon? suffixIcon,
   String? errorText,
+  double fontSize = 12,
+  double iconSize = 12,
+  bool isRounded = false,
 }) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -127,29 +130,38 @@ Widget buildTextField({
         ),
       TextField(
         onChanged: controller,
-        style: TextStyle(fontSize: 12),
+        style: TextStyle(fontSize: fontSize),
         decoration: InputDecoration(
           isDense: true,
-          hintText: 'Search',
-          hintStyle: TextStyle(color: Colors.grey[400], fontSize: 12),
+          hintText: hintText,
+          hintStyle: TextStyle(color: Colors.grey[400], fontSize: fontSize),
           prefixIcon: prefixIcon,
-          prefixStyle: TextStyle(fontSize: 12),
+          prefixStyle: TextStyle(fontSize: iconSize),
           suffixIcon: suffixIcon,
-          suffixStyle: TextStyle(fontSize: 12),
+          suffixStyle: TextStyle(fontSize: iconSize),
           contentPadding: EdgeInsets.symmetric(vertical: 10, horizontal: 10),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(5),
+            borderRadius:
+                isRounded
+                    ? BorderRadius.circular(100)
+                    : BorderRadius.circular(5),
             borderSide: BorderSide(color: Colors.grey[300]!),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(5),
+            borderRadius:
+                isRounded
+                    ? BorderRadius.circular(100)
+                    : BorderRadius.circular(5),
             borderSide: BorderSide(
               color: errorText != null ? Colors.red : Colors.blue,
               width: 2,
             ),
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(5),
+            borderRadius:
+                isRounded
+                    ? BorderRadius.circular(100)
+                    : BorderRadius.circular(5),
             borderSide: BorderSide(
               color: errorText != null ? Colors.red : Colors.grey[300]!,
               width: 1,
@@ -250,33 +262,64 @@ Widget buildDropdown({
 }
 
 Widget buildButton({
-  required String text,
-  required VoidCallback onPressed,
+  EdgeInsets padding = const EdgeInsets.symmetric(vertical: 16),
   Color backgroundColor = const Color(0xFF7B6EF2),
   Color textColor = Colors.white,
+  Color disabledBackgroundColor = const Color(0xFFBDBDBD),
+  Color disabledTextColor = Colors.white70,
   Color borderColor = Colors.transparent,
   double borderRadius = 8,
-  EdgeInsets padding = const EdgeInsets.symmetric(vertical: 16),
   bool isFilled = true,
+  bool isLoading = false,
+  bool enabled = true,
+  required String text,
+  required VoidCallback? onPressed,
 }) {
+  final effectiveOnPressed = (enabled && !isLoading) ? onPressed : null;
+
   return SizedBox(
     width: double.infinity,
     child: ElevatedButton(
-      onPressed: onPressed,
+      onPressed: effectiveOnPressed,
       style: ElevatedButton.styleFrom(
-        backgroundColor: isFilled ? backgroundColor : textColor,
-        foregroundColor: isFilled ? textColor : backgroundColor,
+        backgroundColor:
+            !enabled
+                ? disabledBackgroundColor
+                : isFilled
+                ? backgroundColor
+                : Colors.white,
+        shadowColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(borderRadius),
-          side: BorderSide(color: backgroundColor, width: 2),
+          side: BorderSide(
+            color: isFilled ? borderColor : Colors.transparent,
+            width: 1,
+          ),
         ),
         padding: padding,
-        elevation: 2,
       ),
-      child: Text(
-        text,
-        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-      ),
+      child:
+          isLoading
+              ? const SizedBox(
+                height: 18,
+                width: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                ),
+              )
+              : Text(
+                text,
+                style: TextStyle(
+                  fontSize: 14,
+                  color:
+                      !enabled
+                          ? disabledTextColor
+                          : isFilled
+                          ? textColor
+                          : Colors.black,
+                ),
+              ),
     ),
   );
 }
@@ -446,7 +489,7 @@ Widget buildDeadlineField({
               onTap: onTimeTap,
               decoration: InputDecoration(
                 isDense: true,
-                hintText: "Time",
+                hintText: "Hours : Minutes",
                 hintStyle: TextStyle(color: Colors.grey[400], fontSize: 12),
                 prefixIcon: Icon(
                   Icons.access_time,

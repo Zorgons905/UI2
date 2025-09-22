@@ -1,7 +1,7 @@
 import 'package:dokie/core/widgets/notification_card.dart';
+import 'package:dokie/features/1a_notification/data/models/app_notification.dart';
 import 'package:dokie/features/1a_notification/domain/notification_helper.dart';
 
-import '../data/models/notification.dart';
 import 'package:flutter/material.dart' hide Notification;
 import 'package:flutter_lucide/flutter_lucide.dart';
 
@@ -13,7 +13,7 @@ class NotificationPage extends StatefulWidget {
 }
 
 class _NotificationPageState extends State<NotificationPage> {
-  List<Notification> _notifications = [];
+  List<AppNotification> _notifications = [];
   bool _isLoading = true;
 
   @override

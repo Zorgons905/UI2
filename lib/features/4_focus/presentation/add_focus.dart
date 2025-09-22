@@ -40,7 +40,9 @@ class _AddFocusState extends State<AddFocus> {
         focusTime: focusTime,
         breakTime: breakTime,
         section: selectedSection!,
+        isDeleted: false,
         createdAt: DateTime.now().toIso8601String(),
+        updatedAt: DateTime.now().toIso8601String(),
       );
 
       await FocusTimerHelper.addFocusTimer(newTimer);

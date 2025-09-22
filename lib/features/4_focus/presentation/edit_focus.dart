@@ -53,6 +53,8 @@ class _EditFocusState extends State<EditFocus> {
         breakTime: breakTime,
         section: selectedSection!,
         createdAt: widget.timer.createdAt,
+        isDeleted: widget.timer.isDeleted,
+        updatedAt: widget.timer.createdAt,
       );
 
       await FocusTimerHelper.updateFocusTimer(updatedTimer);

@@ -2,7 +2,8 @@ import 'package:dokie/core/widgets/calendar.dart';
 import 'package:dokie/core/widgets/interfaces.dart';
 import 'package:dokie/features/2_group/data/models/task_group.dart';
 import 'package:dokie/features/2a_task/data/models/task.dart';
-import 'package:dokie/features/2a_task/presentation/add_task_page.dart';
+import 'package:dokie/features/2a_task/data/models/task_attachment.dart';
+import 'package:dokie/features/2a_task/presentation/task_form_page.dart';
 import 'package:flutter/material.dart';
 
 class DetailGroupPage extends StatefulWidget {
@@ -18,6 +19,7 @@ class _DetailGroupPageState extends State<DetailGroupPage>
     with SingleTickerProviderStateMixin {
   List<Task> tasks = [];
   List<Task> filteredTasks = [];
+  List<TaskAttachment> taskAttachments = [];
   bool isLoading = true;
   String selectedSort = 'Date';
   String searchQuery = '';
@@ -50,56 +52,62 @@ class _DetailGroupPageState extends State<DetailGroupPage>
   List<Task> getStaticTasks() {
     return [
       Task(
-        id: 1,
-        taskName: 'Algoritma Genetika',
-        taskDesc:
+        localId: 1,
+        name: 'Algoritma Genetika',
+        note:
             'Tugas dikumpulkan di ethol format .pdf. Sertakan link google colabs.',
-        taskAttachment: 'attachment_1.pdf',
-        date: '2024-09-17',
+        date: '2025-09-17',
         time: '15:00',
         progress: 80,
-        taskGroupId: widget.taskGroup.id ?? 1,
+        taskGroupLocalId: widget.taskGroup.localId ?? 1,
+        createdAt: 'xxxxxx',
+        updatedAt: 'xxxxxx',
       ),
       Task(
-        id: 2,
-        taskName: 'Perhitungan Xor',
-        taskDesc:
+        localId: 2,
+        name: 'Perhitungan Xor',
+        note:
             'Tugas dikumpulkan di ethol format .pdf. Sertakan link google colabs.',
-        taskAttachment: 'attachment_2.pdf',
-        date: '2024-09-17',
+        date: '2025-09-17',
         time: '20:00',
         progress: 20,
-        taskGroupId: widget.taskGroup.id ?? 1,
+        taskGroupLocalId: widget.taskGroup.localId ?? 1,
+        createdAt: 'xxxxxx',
+        updatedAt: 'xxxxxx',
       ),
       Task(
-        id: 3,
-        taskName: 'PPT Perceptron',
-        taskDesc:
+        localId: 3,
+        name: 'PPT Perceptron',
+        note:
             'Tugas dikumpulkan di ethol format .pdf. Sertakan link google colabs.',
-        taskAttachment: 'presentation.ppt',
-        date: '2024-09-18',
+        date: '2025-09-18',
         time: '14:30',
         progress: 50,
-        taskGroupId: widget.taskGroup.id ?? 1,
+        taskGroupLocalId: widget.taskGroup.localId ?? 1,
+        createdAt: 'xxxxxx',
+        updatedAt: 'xxxxxx',
       ),
       Task(
-        id: 4,
-        taskName: 'Machine Learning Model',
-        taskDesc: 'Implement and train a basic ML model with documentation.',
-        date: '2024-09-19',
+        localId: 4,
+        name: 'Machine Learning Model',
+        note: 'Implement and train a basic ML model with documentation.',
+        date: '2025-09-19',
         time: '10:00',
         progress: 0,
-        taskGroupId: widget.taskGroup.id ?? 1,
+        taskGroupLocalId: widget.taskGroup.localId ?? 1,
+        createdAt: 'xxxxxx',
+        updatedAt: 'xxxxxx',
       ),
       Task(
-        id: 5,
-        taskName: 'Data Visualization',
-        taskDesc:
-            'Create interactive charts and graphs using matplotlib/plotly.',
-        date: '2024-09-20',
+        localId: 5,
+        name: 'Data Visualization',
+        note: 'Create interactive charts and graphs using matplotlib/plotly.',
+        date: '2025-09-20',
         time: '16:00',
         progress: 100,
-        taskGroupId: widget.taskGroup.id ?? 1,
+        taskGroupLocalId: widget.taskGroup.localId ?? 1,
+        createdAt: 'xxxxxx',
+        updatedAt: 'xxxxxx',
       ),
     ];
   }
@@ -117,7 +125,7 @@ class _DetailGroupPageState extends State<DetailGroupPage>
           ).compareTo(DateTime.parse(b.date + ' ' + b.time)),
         );
       } else {
-        taskList.sort((a, b) => a.taskName.compareTo(b.taskName));
+        taskList.sort((a, b) => a.name.compareTo(b.name));
       }
 
       setState(() {
@@ -142,10 +150,10 @@ class _DetailGroupPageState extends State<DetailGroupPage>
           result
               .where(
                 (task) =>
-                    task.taskName.toLowerCase().contains(
+                    task.name.toLowerCase().contains(
                       searchQuery.toLowerCase(),
                     ) ||
-                    (task.taskDesc?.toLowerCase().contains(
+                    (task.note?.toLowerCase().contains(
                           searchQuery.toLowerCase(),
                         ) ??
                         false),
@@ -196,7 +204,7 @@ class _DetailGroupPageState extends State<DetailGroupPage>
           ).compareTo(DateTime.parse(b.date + ' ' + b.time)),
         );
       } else {
-        filteredTasks.sort((a, b) => a.taskName.compareTo(b.taskName));
+        filteredTasks.sort((a, b) => a.name.compareTo(b.name));
       }
     });
   }
@@ -361,7 +369,6 @@ class _DetailGroupPageState extends State<DetailGroupPage>
               borderRadius: BorderRadius.circular(16),
             ),
             child: Container(
-              padding: EdgeInsets.all(16),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -516,22 +523,21 @@ class _DetailGroupPageState extends State<DetailGroupPage>
                       child: Container(
                         padding: EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color:
-                              selectedDate != null
-                                  ? Colors.white24
-                                  : Colors.white24,
+                          color: Colors.white24,
                           borderRadius: BorderRadius.circular(8),
                           border:
                               selectedDate != null
                                   ? Border.all(color: Colors.white, width: 1)
-                                  : null,
+                                  : Border.all(
+                                    color: Colors.transparent,
+                                    width: 1,
+                                  ),
                         ),
                         child: Icon(
-                          Icons.calendar_month,
-                          color:
-                              selectedDate != null
-                                  ? Colors.white
-                                  : Colors.white,
+                          selectedDate != null
+                              ? Icons.calendar_month_outlined
+                              : Icons.calendar_month,
+                          color: Colors.white,
                         ),
                       ),
                     ),
@@ -639,7 +645,14 @@ class _DetailGroupPageState extends State<DetailGroupPage>
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => AddTaskPage()),
+            MaterialPageRoute(
+              builder:
+                  (context) => TaskFormPage(
+                    initialGroup: widget.taskGroup,
+                    creatorUserId: 1,
+                    initialTask: null, //add task
+                  ),
+            ),
           );
         },
         backgroundColor: Color(0xFF7B6EF2),
@@ -682,9 +695,9 @@ class _DetailGroupPageState extends State<DetailGroupPage>
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         child: InkWell(
           onTap: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Tapped on ${task.taskName}')),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text('Tapped on ${task.name}')));
           },
           borderRadius: BorderRadius.circular(12),
           child: Padding(
@@ -697,7 +710,7 @@ class _DetailGroupPageState extends State<DetailGroupPage>
                   children: [
                     Expanded(
                       child: Text(
-                        task.taskName,
+                        task.name,
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           color: Color(0xFF7B6EF2),
@@ -716,16 +729,16 @@ class _DetailGroupPageState extends State<DetailGroupPage>
                     ),
                   ],
                 ),
-                if (task.taskDesc != null) ...[
+                if (task.note != null) ...[
                   SizedBox(height: 4),
                   Text(
-                    task.taskDesc!,
+                    task.note!,
                     style: TextStyle(color: Colors.black87, fontSize: 11),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
-                if (task.taskAttachment != null) ...[
+                if (task != null) ...[
                   SizedBox(height: 8),
                   Container(
                     padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -844,7 +857,11 @@ class _DetailGroupPageState extends State<DetailGroupPage>
               } else {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => AddTaskPage()),
+                  MaterialPageRoute(
+                    builder:
+                        (context) =>
+                            TaskFormPage(initialGroup: null, creatorUserId: 1),
+                  ),
                 );
               }
             },

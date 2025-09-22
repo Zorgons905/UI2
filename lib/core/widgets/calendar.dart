@@ -426,7 +426,7 @@ class CalendarState extends State<Calendar> with TickerProviderStateMixin {
         subHeaderText = yearFormat.format(DateTime(mainYear, 1));
         break;
       case CalendarViewMode.year:
-        headerText = 'Pilih Bulan';
+        headerText = monthFormat.format(DateTime(mainMonth, 1));
         subHeaderText = 'Pilih Tahun';
         break;
     }
@@ -491,13 +491,10 @@ class CalendarState extends State<Calendar> with TickerProviderStateMixin {
     String monthName;
 
     if (isCompactView) {
-      // For compact view, calculate actual month from starting month
-      int startMonth =
-          (selectedDate?.month ?? DateTime.now().month) - 1; // 0-based
-      month = ((startMonth + monthIndex) % 12) + 1; // 1-based
+      int startMonth = (selectedDate?.month ?? DateTime.now().month) - 1;
+      month = ((startMonth + monthIndex) % 12) + 1;
       monthName = _getCompactMonthNames()[monthIndex];
     } else {
-      // For full view, use direct index
       month = monthIndex + 1;
       monthName = _getMonthNames()[monthIndex];
     }

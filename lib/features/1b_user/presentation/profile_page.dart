@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class UserPage extends StatefulWidget {
-  const UserPage({super.key});
+class ProfilePage extends StatefulWidget {
+  const ProfilePage({super.key});
 
   @override
-  State<UserPage> createState() => _UserPageState();
+  State<ProfilePage> createState() => _ProfilePageState();
 }
 
-class _UserPageState extends State<UserPage> {
+class _ProfilePageState extends State<ProfilePage> {
   String _currentLocale = "id_ID";
 
   final List<String> _availableLocales = [

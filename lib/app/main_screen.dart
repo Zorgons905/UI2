@@ -1,4 +1,4 @@
-import '../features/1b_user/presentation/user_page.dart';
+import '../features/1b_user/presentation/profile_page.dart';
 import '../features/4_focus/presentation/focus_page.dart';
 import '../features/2_group/presentation/group_page.dart';
 
@@ -31,7 +31,7 @@ class _MainScreenState extends State<MainScreen>
               const HomePage(),
               const GroupPage(),
               const FocusPage(),
-              const UserPage(),
+              const ProfilePage(),
             ],
           ),
           Positioned(

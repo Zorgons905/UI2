@@ -4,13 +4,13 @@ import '../../../config/db_provider.dart';
 class TaskHelper {
   static const String _tableName = 'task';
 
-  // Insert task using Task object
+  // Insert task
   static Future<int> insertTask(Task task) async {
     final db = await DBProvider.database;
     return await db.insert(_tableName, task.toMap());
   }
 
-  // Get all tasks with optional ordering
+  // Get all tasks
   static Future<List<Task>> getTasks({String? orderBy}) async {
     final db = await DBProvider.database;
     final maps = await db.query(_tableName, orderBy: orderBy);
@@ -18,24 +18,23 @@ class TaskHelper {
     return List.generate(maps.length, (i) => Task.fromMap(maps[i]));
   }
 
-  // Get task by ID
+  // Get task by ID (pakai local_id)
   static Future<Task?> getTaskById(int? id) async {
     final db = await DBProvider.database;
     final maps = await db.query(
       _tableName,
-      where: 'id = ?',
+      where: 'local_id = ?',
       whereArgs: [id],
       limit: 1,
     );
 
     if (maps.isNotEmpty) {
       return Task.fromMap(maps.first);
-    } else {
-      return null;
     }
+    return null;
   }
 
-  // Get tasks by group ID
+  // Get tasks by group ID (pakai task_group_local_id)
   static Future<List<Task>> getTasksByGroup(
     int? groupId, {
     String? orderBy,
@@ -43,7 +42,7 @@ class TaskHelper {
     final db = await DBProvider.database;
     final maps = await db.query(
       _tableName,
-      where: 'task_group_id = ?',
+      where: 'task_group_local_id = ?',
       whereArgs: [groupId],
       orderBy: orderBy,
     );
@@ -51,38 +50,35 @@ class TaskHelper {
     return List.generate(maps.length, (i) => Task.fromMap(maps[i]));
   }
 
-  // Update task using Task object
-  // Note: Triggers will automatically update task_group counts and notifications
+  // Update task
   static Future<int> updateTask(Task task) async {
     final db = await DBProvider.database;
     return await db.update(
       _tableName,
       task.toMap(),
-      where: 'id = ?',
-      whereArgs: [task.id],
+      where: 'local_id = ?',
+      whereArgs: [task.localId],
     );
   }
 
-  // Update task progress only
-  // Note: Progress update triggers will handle task_group counts and notifications
+  // Update only progress
   static Future<int> updateTaskProgress(int? id, int progress) async {
     final db = await DBProvider.database;
     return await db.update(
       _tableName,
       {'progress': progress},
-      where: 'id = ?',
+      where: 'local_id = ?',
       whereArgs: [id],
     );
   }
 
   // Delete task
-  // Note: CASCADE delete will remove related notifications automatically
   static Future<int> deleteTask(int? id) async {
     final db = await DBProvider.database;
-    return await db.delete(_tableName, where: 'id = ?', whereArgs: [id]);
+    return await db.delete(_tableName, where: 'local_id = ?', whereArgs: [id]);
   }
 
-  // Get tasks by progress status
+  // Get tasks by progress
   static Future<List<Task>> getTasksByProgress(
     int progress, {
     String? orderBy,
@@ -124,7 +120,7 @@ class TaskHelper {
     return List.generate(maps.length, (i) => Task.fromMap(maps[i]));
   }
 
-  // Get overdue tasks (past due date and not completed)
+  // Get overdue tasks
   static Future<List<Task>> getOverdueTasks({String? orderBy}) async {
     final db = await DBProvider.database;
     final maps = await db.query(
@@ -149,7 +145,7 @@ class TaskHelper {
     return List.generate(maps.length, (i) => Task.fromMap(maps[i]));
   }
 
-  // Get upcoming tasks (next 7 days)
+  // Get upcoming tasks
   static Future<List<Task>> getUpcomingTasks({
     int days = 7,
     String? orderBy,
@@ -165,12 +161,12 @@ class TaskHelper {
     return List.generate(maps.length, (i) => Task.fromMap(maps[i]));
   }
 
-  // Search tasks by name or description
+  // Search tasks by name or note
   static Future<List<Task>> searchTasks(String query, {String? orderBy}) async {
     final db = await DBProvider.database;
     final maps = await db.query(
       _tableName,
-      where: 'name LIKE ? OR desc LIKE ?',
+      where: 'name LIKE ? OR note LIKE ?',
       whereArgs: ['%$query%', '%$query%'],
       orderBy: orderBy,
     );

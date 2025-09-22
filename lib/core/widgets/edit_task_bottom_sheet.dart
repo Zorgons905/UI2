@@ -36,14 +36,14 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
   @override
   void initState() {
     super.initState();
-    taskId = widget.task.id;
+    taskId = widget.task.localId;
 
     _progressValue = widget.task.progress / 100;
 
     // Menggunakan property yang benar dari Task model
-    _titleController.text = widget.task.taskName;
-    _notesController.text = widget.task.taskDesc ?? '';
-    _attachmentController.text = widget.task.taskAttachment ?? '';
+    // _titleController.text = widget.task.taskName;
+    // _notesController.text = widget.task.taskDesc ?? '';
+    // _attachmentController.text = widget.task.taskAttachment ?? '';
 
     // parsing tanggal & waktu
     _selectedDate = DateFormat('yyyy-MM-dd').parse(widget.task.date);
@@ -53,9 +53,9 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
       minute: int.parse(timeParts[1]),
     );
 
-    _initialTitle = widget.task.taskName;
-    _initialDesc = widget.task.taskDesc ?? '';
-    _initialAttachment = widget.task.taskAttachment ?? '';
+    _initialTitle = widget.task.name;
+    _initialDesc = widget.task.note ?? '';
+    // _initialAttachment = widget.task.taskAttachment ?? '';
     _initialProgress = _progressValue;
     _initialDate = _selectedDate!;
     _initialTime = _selectedTime!;
@@ -113,17 +113,15 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
       final progressPercent = (_progressValue * 100).round();
 
       final updatedTask = Task(
-        id: widget.task.id,
-        taskName: _titleController.text,
-        taskDesc: _notesController.text.isEmpty ? null : _notesController.text,
-        taskGroupId: widget.task.taskGroupId, // Tetap sama
+        localId: widget.task.localId,
+        name: _titleController.text,
+        note: _notesController.text.isEmpty ? null : _notesController.text,
+        taskGroupLocalId: widget.task.taskGroupLocalId, // Tetap sama
         date: updatedDate,
         time: time24H,
         progress: progressPercent,
-        taskAttachment:
-            _attachmentController.text.isEmpty
-                ? null
-                : _attachmentController.text,
+        createdAt: '',
+        updatedAt: '',
       );
 
       await TaskHelper.updateTask(updatedTask);
@@ -215,7 +213,7 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
                     );
 
                     if (confirmed) {
-                      await TaskHelper.deleteTask(widget.task.id);
+                      await TaskHelper.deleteTask(widget.task.localId);
                       Navigator.of(context).pop({'action': 'delete'});
                     }
                   },
